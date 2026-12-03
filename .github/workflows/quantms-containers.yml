@@ -410,9 +410,11 @@ jobs:
       contents: read
       packages: write
     env:
-      OPENMS_VERSION: "2026.10.04"
-      OPENMS_SHA256: "a7e917c3fd417b5d4a792c57185dc297e38caa454b12afe8b86010debf8f7c30"
-      OPENMS_SIF_SHA256: "eaac0e14ccabb040d07bf98ac3bf8b299f22e8d8b063e13af2ceb426fc8b06b5"
+      # Official OpenMS nightly of 2026-12-03 (OpenMS develop 414eb811, version 3.7.0-pre-HEAD-2026-12-02);
+      # Docker index (amd64 885e94af…, arm64 fb7cbe6a…) and SIF of the same nightly.
+      OPENMS_VERSION: "2026.12.03"
+      OPENMS_SHA256: "48ef83bd7ecadfe6d8fb26395487003041bc11b90ac790fc4f0bdd2a9dddcca3"
+      OPENMS_SIF_SHA256: "56ee1ebf687822e0692bf59b3fe857ffae38ae6ee7debfb95ad4de1c0f305709"
 
     steps:
       - uses: docker/setup-buildx-action@v3
@@ -430,16 +432,15 @@ jobs:
           timeout_minutes: 10
           max_attempts: 3
           retry_wait_seconds: 30
+          # Copies the whole multi-arch index (amd64 + arm64) unchanged, so the bigbio tag has the same digest.
           command: |
-            docker pull ghcr.io/openms/openms-tools-thirdparty@sha256:${{ env.OPENMS_SHA256 }}
-            docker tag ghcr.io/openms/openms-tools-thirdparty@sha256:${{ env.OPENMS_SHA256 }} ghcr.io/${{ github.repository_owner }}/openms-tools-thirdparty:${{ env.OPENMS_VERSION }}
-            docker push ghcr.io/${{ github.repository_owner }}/openms-tools-thirdparty:${{ env.OPENMS_VERSION }}
+            docker buildx imagetools create -t ghcr.io/${{ github.repository_owner }}/openms-tools-thirdparty:${{ env.OPENMS_VERSION }} ghcr.io/openms/openms-tools-thirdparty@sha256:${{ env.OPENMS_SHA256 }}
+            docker buildx imagetools inspect ghcr.io/${{ github.repository_owner }}/openms-tools-thirdparty:${{ env.OPENMS_VERSION }} | grep -q "sha256:${{ env.OPENMS_SHA256 }}"
 
       - name: Tag as latest on release
         if: github.event_name == 'release'
         run: |
-          docker tag ghcr.io/openms/openms-tools-thirdparty@sha256:${{ env.OPENMS_VERSION }} ghcr.io/${{ github.repository_owner }}/openms-tools-thirdparty:latest
-          docker push ghcr.io/${{ github.repository_owner }}/openms-tools-thirdparty:latest
+          docker buildx imagetools create -t ghcr.io/${{ github.repository_owner }}/openms-tools-thirdparty:latest ghcr.io/openms/openms-tools-thirdparty@sha256:${{ env.OPENMS_SHA256 }}
 
       - name: Set up Singularity
         uses: eWaterCycle/setup-singularity@v7
