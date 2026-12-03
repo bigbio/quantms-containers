@@ -410,11 +410,11 @@ jobs:
       contents: read
       packages: write
     env:
-      # Official OpenMS dev build develop-2026.10.28-f940a46542 (OpenMS develop f940a46542,
-      # containerdeploy run https://github.com/OpenMS/OpenMS/actions/runs/40679593583); Docker index and SIF of the same run.
-      OPENMS_VERSION: "2026.10.28"
-      OPENMS_SHA256: "c9b4b871f8c5edcc588ffa7759eb709eb827713e44c003066b6436bae5899637"
-      OPENMS_SIF_SHA256: "0cdb19e52d3ff534390ffdedcb19c242fe30ae3b3dcd0e47c1ca1788030a8cac"
+      # Official OpenMS nightly of 2026-12-03 (OpenMS develop 414eb811, version 3.7.0-pre-HEAD-2026-12-02);
+      # Docker index (amd64 885e94af…, arm64 fb7cbe6a…) and SIF of the same nightly.
+      OPENMS_VERSION: "2026.12.03"
+      OPENMS_SHA256: "48ef83bd7ecadfe6d8fb26395487003041bc11b90ac790fc4f0bdd2a9dddcca3"
+      OPENMS_SIF_SHA256: "56ee1ebf687822e0692bf59b3fe857ffae38ae6ee7debfb95ad4de1c0f305709"
 
     steps:
       - uses: docker/setup-buildx-action@v3
