@@ -143,7 +143,9 @@ jobs:
     name: Build and Push DiaNN ${{ matrix.context }} Docker Images
     needs: detect-changes
     if: needs.detect-changes.outputs.has_diann == 'true'
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 is pinned: setup-singularity builds Singularity 3.8.7 from source, which no longer
+    # compiles with the default C23 compiler on Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -231,7 +233,9 @@ jobs:
     needs: [detect-changes, build-diann]
     # Disabled: the xiSEARCH 1.8.11 download URL is dead; re-enable once there is a new source.
     if: false && always() && needs.detect-changes.outputs.has_relink == 'true' && github.repository_owner == 'bigbio'
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 is pinned: setup-singularity builds Singularity 3.8.7 from source, which no longer
+    # compiles with the default C23 compiler on Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -289,7 +293,9 @@ jobs:
     name: "WiffConverter ${{ matrix.context }}"
     needs: [detect-changes, build-diann, build-relink]
     if: always() && needs.detect-changes.outputs.has_wiffconverter == 'true' && github.repository_owner == 'bigbio'
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 is pinned: setup-singularity builds Singularity 3.8.7 from source, which no longer
+    # compiles with the default C23 compiler on Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -347,7 +353,9 @@ jobs:
     name: "pyonsite ${{ matrix.context }}"
     needs: [detect-changes, build-diann, build-relink, build-wiffconverter]
     if: always() && needs.detect-changes.outputs.has_pyonsite == 'true' && github.repository_owner == 'bigbio'
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 is pinned: setup-singularity builds Singularity 3.8.7 from source, which no longer
+    # compiles with the default C23 compiler on Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -405,7 +413,9 @@ jobs:
     name: Sync OpenMS Containers
     needs: [build-diann, build-relink, build-wiffconverter, build-pyonsite]
     if: always() && needs.detect-changes.outputs.has_pyonsite == 'true' && github.repository_owner == 'bigbio'
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 is pinned: setup-singularity builds Singularity 3.8.7 from source, which no longer
+    # compiles with the default C23 compiler on Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
