@@ -37,13 +37,14 @@ These containerized versions offer:
 | 2.5.0   | `diann-2.5.0/` | Native `.raw` on Linux (bundles .NET SDK 8)   | `ghcr.io/bigbio/diann:2.5.0` |
 | 2.5.1   | `diann-2.5.1/` | Native `.raw` on Linux (bundles .NET SDK 8)   | `ghcr.io/bigbio/diann:2.5.1` |
 | 2.5.1 Enterprise | `diann-enterprise-2.5.1/` | Knowledge Base (`--kb`), extra report QC metrics. **Per-user license; built locally only (no CI / registry push).** | `ghcr.io/bigbio/diann-enterprise:2.5.1` |
+| 2.8.0 Enterprise | `diann-enterprise-2.8.0/` | Knowledge Base (`--kb`), protein-level normalisation, quantification q-value hints. **No license in the image (pass it at runtime); built locally only (no CI / registry push).** | `ghcr.io/bigbio/diann-enterprise:2.8.0` |
 
 > **Native Thermo `.raw` support (DIA-NN ≥ 2.1.0).** Starting with 2.1.0, DIA-NN
 > can read Thermo `.raw` files directly on Linux via bundled `RawWrapper.dll` /
 > `ThermoFisher.CommonCore.*` libraries (targeting `net8.0`). At startup
 > DIA-NN runs `dotnet --list-sdks` and, if no SDK is found, aborts with
 > `ERROR: cannot read .raw files, please download and install .NET Runtime
-> 8.0.14 or later`. The 2.1.0 / 2.2.0 / 2.3.2 / 2.5.0 / 2.5.1 (incl. Enterprise)
+> 8.0.14 or later`. The 2.1.0 / 2.2.0 / 2.3.2 / 2.5.0 / 2.5.1 (incl. Enterprise) / 2.8.0 Enterprise
 > images therefore install `dotnet-sdk-8.0` (from Ubuntu 22.04 `jammy-updates`);
 > no extra action is
 > needed. DIA-NN ≤ 2.0.2 does **not** ship the Thermo reader on Linux and
@@ -60,21 +61,27 @@ singularity build diann-2.1.0.sif docker-daemon://diann:2.1.0
 
 #### DIA-NN Enterprise (local-only)
 
-The Enterprise image (`diann-enterprise-2.5.1/`) is built from a **local**
-enterprise zip plus a **per-licensee** `diann-license-key.txt`. Neither artefact
-is committed (both are `.gitignored`) and the image is **never** pushed to a
-registry — it has no CI entry. The license key is a per-user secret: do not
+The Enterprise images (`diann-enterprise-2.5.1/`, `diann-enterprise-2.8.0/`) are
+built from a **local** Enterprise archive (`.zip` for 2.5.1, `.tar.gz` for
+2.8.0). The 2.5.1 image also bakes in a **per-licensee**
+`diann-license-key.txt`; the 2.8.0 image contains **no license** and takes the
+key at runtime (quantmsdiann `--diann_license <file>`). Neither artefact is
+committed (both are `.gitignored`) and the images are **never** pushed to a
+registry — they have no CI entry. The license key is a per-user secret: do not
 redistribute it or bake it into a shared image.
 
 ```bash
-# ENTERPRISE_SRC must point at the directory holding the zip + license key
-ENTERPRISE_SRC=/path/to/enterprise ./build-diann-enterprise-singularity.sh
+# ENTERPRISE_SRC must point at the directory holding the archive(s) and, for
+# 2.5.1, the license key
+ENTERPRISE_SRC=/path/to/enterprise ./build-diann-enterprise-singularity.sh        # all versions
+ENTERPRISE_SRC=/path/to/enterprise ./build-diann-enterprise-singularity.sh 2.8.0  # one version
 ```
 
-This produces `ghcr.io/bigbio/diann-enterprise:2.5.1` locally and the matching
-Singularity `.img`. In [quantmsdiann](https://github.com/bigbio/quantmsdiann),
-select it with `-profile diann_v2_5_1_enterprise`; the Knowledge Base is enabled
-via `--enable_kb` and boosts identifications (primarily on human data).
+This produces `ghcr.io/bigbio/diann-enterprise:<version>` locally and the
+matching Singularity `.img`. In [quantmsdiann](https://github.com/bigbio/quantmsdiann),
+select it with `-profile diann_v2_5_1_enterprise` or `-profile diann_v2_8_0_enterprise`;
+the Knowledge Base is enabled via `--enable_kb` and boosts identifications
+(primarily on human data).
 
 ### Relink Container
 
@@ -248,7 +255,7 @@ Please note the following license restrictions:
 ### DIA-NN Containers
 
 - Base Image: `ubuntu:22.04`
-- Available Versions: 1.8.1, 1.9.2, 2.0.2, 2.1.0, 2.2.0, 2.3.2, 2.5.0, 2.5.1, plus 2.5.1 Enterprise (local-only)
+- Available Versions: 1.8.1, 1.9.2, 2.0.2, 2.1.0, 2.2.0, 2.3.2, 2.5.0, 2.5.1, plus 2.5.1 and 2.8.0 Enterprise (local-only)
 - Architecture: `amd64`/`x86_64`
 - .NET SDK 8 (`dotnet-sdk-8.0`) is installed in 2.1.0+ images to enable
   native Thermo `.raw` reading.
